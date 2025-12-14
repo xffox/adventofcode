@@ -27,8 +27,10 @@
         };
       in {
         packages = {
+          adventofcode2016 = adventofcodePkgs.adventofcode2016;
           adventofcode2023 = adventofcodePkgs.adventofcode2023;
           adventofcode2023Clang = adventofcodeClangPkgs.adventofcode2023;
+          adventofcode2024 = adventofcodePkgs.adventofcode2024;
           adventofcode2025 = adventofcodePkgs.adventofcode2025;
           adventofcode2025Clang = adventofcodeClangPkgs.adventofcode2025;
         };

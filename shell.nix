@@ -1,5 +1,6 @@
-{ pkgs, stdenv, cmake, llvmPackages_21, valgrind, gdb, python3, graphviz
-, wxmaxima, nixfmt-classic, testPkgs, ... }:
+{ pkgs, stdenv, cmake, llvmPackages_21, valgrind, gdb, python3, graphviz, ghc
+, haskell-language-server, haskellPackages, wxmaxima, nixfmt-classic, testPkgs
+, ... }:
 pkgs.mkShell.override { stdenv = stdenv; } {
   packages = [
     cmake
@@ -16,6 +17,9 @@ pkgs.mkShell.override { stdenv = stdenv; } {
         flake8
         pylint
       ]))
+    ghc
+    haskell-language-server
+    haskellPackages.fourmolu
     testPkgs.test-riddle
     graphviz
     wxmaxima
