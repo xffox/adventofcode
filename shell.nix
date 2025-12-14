@@ -1,11 +1,11 @@
-{ pkgs, cmake, clang-tools_16, valgrind, python3,
+{ pkgs, stdenv, cmake, llvmPackages_21, valgrind, gdb, python3,
   graphviz, wxmaxima,
-  stdenv, testPkgs }:
+  testPkgs, ... }:
 pkgs.mkShell.override {stdenv=stdenv;} {
   packages = [
     cmake
-    clang-tools_16
-    valgrind
+    llvmPackages_21.clang-tools
+    gdb valgrind
     (python3.withPackages (p : with p; [
       ipython
       sympy

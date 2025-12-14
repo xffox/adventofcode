@@ -2,7 +2,7 @@
   description = "adventofcode";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
     flake-utils.url = "github:numtide/flake-utils";
     test-riddle = {
       url = "github:xffox/test-riddle";
@@ -15,16 +15,17 @@
   let
     pkgs = nixpkgs.legacyPackages.${system};
     testPkgs = {test-riddle = test-riddle.packages.${system}.default;};
-    makeShell = ({stdenv} : pkgs.callPackage ./shell.nix {inherit testPkgs; inherit stdenv; });
-    adventofcodePkgs = pkgs.callPackage ./build.nix {stdenv=pkgs.gcc13Stdenv; inherit testPkgs;};
+    makeShell = (args : pkgs.callPackage ./shell.nix (args // {inherit testPkgs; }));
+    adventofcodePkgs = pkgs.callPackage ./build.nix {stdenv=pkgs.gcc14Stdenv; inherit testPkgs;};
   in {
     packages = {
       adventofcode2023 = adventofcodePkgs.adventofcode2023;
+      adventofcode2025 = adventofcodePkgs.adventofcode2025;
     };
     devShells = {
-      default = makeShell {stdenv = pkgs.gcc13Stdenv;};
-      staticBuild = makeShell {stdenv = pkgs.pkgsStatic.gcc13Stdenv;};
-      clangBuild = makeShell {stdenv = pkgs.clang16Stdenv;};
+      default = makeShell {stdenv = pkgs.gcc14Stdenv; inherit adventofcodePkgs;};
+      staticBuild = makeShell {stdenv = pkgs.pkgsStatic.gcc14Stdenv;inherit adventofcodePkgs;};
+      clangBuild = makeShell {stdenv = pkgs.clang16Stdenv;inherit adventofcodePkgs;};
     };
   });
 }

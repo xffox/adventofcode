@@ -11,4 +11,15 @@
     ];
     doCheck = true;
   };
+  adventofcode2025 = stdenv.mkDerivation {
+    name = "adventofcode2025";
+    src = ./2025;
+    nativeBuildInputs = [
+      cmake
+    ];
+    nativeCheckInputs = [
+      testPkgs.test-riddle
+    ];
+    doCheck = true;
+  };
 }
