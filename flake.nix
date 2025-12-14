@@ -11,21 +11,34 @@
   };
 
   outputs = { self, nixpkgs, flake-utils, test-riddle, ... }:
-  flake-utils.lib.eachDefaultSystem (system :
-  let
-    pkgs = nixpkgs.legacyPackages.${system};
-    testPkgs = {test-riddle = test-riddle.packages.${system}.default;};
-    makeShell = (args : pkgs.callPackage ./shell.nix (args // {inherit testPkgs; }));
-    adventofcodePkgs = pkgs.callPackage ./build.nix {stdenv=pkgs.gcc14Stdenv; inherit testPkgs;};
-  in {
-    packages = {
-      adventofcode2023 = adventofcodePkgs.adventofcode2023;
-      adventofcode2025 = adventofcodePkgs.adventofcode2025;
-    };
-    devShells = {
-      default = makeShell {stdenv = pkgs.gcc14Stdenv; inherit adventofcodePkgs;};
-      staticBuild = makeShell {stdenv = pkgs.pkgsStatic.gcc14Stdenv;inherit adventofcodePkgs;};
-      clangBuild = makeShell {stdenv = pkgs.clang16Stdenv;inherit adventofcodePkgs;};
-    };
-  });
+    flake-utils.lib.eachDefaultSystem (system:
+      let
+        pkgs = nixpkgs.legacyPackages.${system};
+        testPkgs = { test-riddle = test-riddle.packages.${system}.default; };
+        makeShell =
+          (args: pkgs.callPackage ./shell.nix (args // { inherit testPkgs; }));
+        adventofcodePkgs = pkgs.callPackage ./build.nix {
+          stdenv = pkgs.gcc14Stdenv;
+          inherit testPkgs;
+        };
+      in {
+        packages = {
+          adventofcode2023 = adventofcodePkgs.adventofcode2023;
+          adventofcode2025 = adventofcodePkgs.adventofcode2025;
+        };
+        devShells = {
+          default = makeShell {
+            stdenv = pkgs.gcc14Stdenv;
+            inherit adventofcodePkgs;
+          };
+          staticBuild = makeShell {
+            stdenv = pkgs.pkgsStatic.gcc14Stdenv;
+            inherit adventofcodePkgs;
+          };
+          clangBuild = makeShell {
+            stdenv = pkgs.clang16Stdenv;
+            inherit adventofcodePkgs;
+          };
+        };
+      });
 }
