@@ -1,1 +1,7 @@
 out*.txt.*
+_build/
+# nix
+result
+# haskell (TODO: maybe make riddle move them)
+*.hi
+*.o
