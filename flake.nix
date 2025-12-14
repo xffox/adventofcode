@@ -21,10 +21,16 @@
           stdenv = pkgs.gcc14Stdenv;
           inherit testPkgs;
         };
+        adventofcodeClangPkgs = pkgs.callPackage ./build.nix {
+          stdenv = pkgs.clangStdenv;
+          inherit testPkgs;
+        };
       in {
         packages = {
           adventofcode2023 = adventofcodePkgs.adventofcode2023;
+          adventofcode2023Clang = adventofcodeClangPkgs.adventofcode2023;
           adventofcode2025 = adventofcodePkgs.adventofcode2025;
+          adventofcode2025Clang = adventofcodeClangPkgs.adventofcode2025;
         };
         devShells = {
           default = makeShell {
