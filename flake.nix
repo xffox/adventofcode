@@ -2,7 +2,7 @@
   description = "adventofcode";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
+    nixpkgs.url = "github:NixOS/nixpkgs";
     flake-utils.url = "github:numtide/flake-utils";
     test-riddle = {
       url = "github:xffox/test-riddle";
@@ -10,22 +10,32 @@
     };
   };
 
-  outputs = { self, nixpkgs, flake-utils, test-riddle, ... }:
-    flake-utils.lib.eachDefaultSystem (system:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      flake-utils,
+      test-riddle,
+      ...
+    }:
+    flake-utils.lib.eachDefaultSystem (
+      system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        testPkgs = { test-riddle = test-riddle.packages.${system}.default; };
-        makeShell =
-          (args: pkgs.callPackage ./shell.nix (args // { inherit testPkgs; }));
+        testPkgs = {
+          test-riddle = test-riddle.packages.${system}.default;
+        };
+        makeShell = (args: pkgs.callPackage ./shell.nix (args // { inherit testPkgs; }));
         adventofcodePkgs = pkgs.callPackage ./build.nix {
-          stdenv = pkgs.gcc14Stdenv;
+          stdenv = pkgs.gccStdenv;
           inherit testPkgs;
         };
         adventofcodeClangPkgs = pkgs.callPackage ./build.nix {
           stdenv = pkgs.clangStdenv;
           inherit testPkgs;
         };
-      in {
+      in
+      {
         packages = {
           adventofcode2016 = adventofcodePkgs.adventofcode2016;
           adventofcode2023 = adventofcodePkgs.adventofcode2023;
@@ -38,17 +48,18 @@
         };
         devShells = {
           default = makeShell {
-            stdenv = pkgs.gcc14Stdenv;
+            stdenv = pkgs.gccStdenv;
             inherit adventofcodePkgs;
           };
           staticBuild = makeShell {
-            stdenv = pkgs.pkgsStatic.gcc14Stdenv;
+            stdenv = pkgs.pkgsStatic.gccStdenv;
             inherit adventofcodePkgs;
           };
           clangBuild = makeShell {
-            stdenv = pkgs.clang16Stdenv;
+            stdenv = pkgs.clangStdenv;
             inherit adventofcodePkgs;
           };
         };
-      });
+      }
+    );
 }

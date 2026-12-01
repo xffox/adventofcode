@@ -1,6 +1,23 @@
-{ pkgs, stdenv, cmake, ninja, clang-tools, valgrind, gdb, python3, graphviz, ghc
-, haskell-language-server, haskellPackages, hpack, cabal-install, wxmaxima
-, nixfmt-classic, testPkgs, ... }:
+{
+  pkgs,
+  stdenv,
+  cmake,
+  ninja,
+  clang-tools,
+  valgrind,
+  gdb,
+  python3,
+  graphviz,
+  ghc,
+  haskell-language-server,
+  haskellPackages,
+  hpack,
+  cabal-install,
+  wxmaxima,
+  nixfmt,
+  testPkgs,
+  ...
+}:
 pkgs.mkShell.override { stdenv = stdenv; } {
   packages = [
     cmake
@@ -8,8 +25,8 @@ pkgs.mkShell.override { stdenv = stdenv; } {
     clang-tools
     gdb
     valgrind
-    (python3.withPackages (p:
-      with p; [
+    (python3.withPackages (
+      p: with p; [
         ipython
         sympy
         numpy
@@ -17,14 +34,15 @@ pkgs.mkShell.override { stdenv = stdenv; } {
         pyflakes
         flake8
         pylint
-      ]))
+      ]
+    ))
     ghc
     haskell-language-server
     haskellPackages.fourmolu
     testPkgs.test-riddle
     graphviz
     wxmaxima
-    nixfmt-classic
+    nixfmt
     # TODO: for Haskell build
     hpack
     cabal-install
