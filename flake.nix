@@ -33,6 +33,8 @@
           adventofcode2024 = adventofcodePkgs.adventofcode2024;
           adventofcode2025 = adventofcodePkgs.adventofcode2025;
           adventofcode2025Clang = adventofcodeClangPkgs.adventofcode2025;
+          adventofcode2026 = adventofcodePkgs.adventofcode2026;
+          adventofcode2026Clang = adventofcodeClangPkgs.adventofcode2026;
         };
         devShells = {
           default = makeShell {

@@ -4,6 +4,7 @@
 pkgs.mkShell.override { stdenv = stdenv; } {
   packages = [
     cmake
+    ninja
     llvmPackages_21.clang-tools
     gdb
     valgrind
