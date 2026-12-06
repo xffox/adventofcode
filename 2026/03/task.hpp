@@ -2,12 +2,10 @@
 #define ADVENTOFCODE_TASK_HPP
 
 #include <algorithm>
-#include <array>
 #include <expected>
 #include <istream>
 #include <ranges>
 #include <string>
-#include <tuple>
 #include <vector>
 
 #include "../geom.hpp"
@@ -66,32 +64,36 @@ UVal countSquares(const Board &board)
         {
             if(board.ix(rowIdx, colIdx) != 0)
             {
-                for(UVal size = 1;
-                    size < std::min({board.rows(), board.columns()}); ++size)
+                for(UVal hor = 1; hor < board.columns() - colIdx; ++hor)
                 {
-                    for(UVal split = 0; split < (rotate ? size : 1); ++split)
-                    {
-                        Pos dir{static_cast<Val>(split),
-                                static_cast<Val>(size - split)};
-                        auto pos = Pos{static_cast<Val>(rowIdx),
-                                       static_cast<Val>(colIdx)};
-                        UVal cur = 1;
-                        for(UVal corner = 0; corner < CORNERS;
-                            ++corner, dir = geom::rotate(dir, ROTATE))
+                    [&] {
+                        for(UVal vert = 0; rotate || vert < 1; ++vert)
                         {
-                            pos = pos + dir;
-                            if((pos.r < 0 ||
-                                static_cast<UVal>(pos.r) >= board.rows() ||
-                                pos.c < 0 ||
-                                static_cast<UVal>(pos.c) >= board.columns() ||
-                                board.ix(pos.r, pos.c) == 0))
+                            Pos dir{static_cast<Val>(vert),
+                                    static_cast<Val>(hor)};
+                            auto pos = Pos{static_cast<Val>(rowIdx),
+                                           static_cast<Val>(colIdx)};
+                            UVal cur = 1;
+                            for(UVal corner = 1; corner < CORNERS;
+                                ++corner, dir = geom::rotate(dir, ROTATE))
                             {
-                                cur = 0;
-                                break;
+                                pos = pos + dir;
+                                if(pos.r < 0 ||
+                                   static_cast<UVal>(pos.r) >= board.rows() ||
+                                   pos.c < 0 ||
+                                   static_cast<UVal>(pos.c) >= board.columns())
+                                {
+                                    return;
+                                }
+                                if(board.ix(pos.r, pos.c) == 0)
+                                {
+                                    cur = 0;
+                                    break;
+                                }
                             }
+                            count += cur;
                         }
-                        count += cur;
-                    }
+                    }();
                 }
             }
         }
