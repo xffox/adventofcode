@@ -6,6 +6,7 @@
 #include <format>
 #include <functional>
 #include <istream>
+#include <iterator>
 #include <ranges>
 #include <regex>
 #include <string>

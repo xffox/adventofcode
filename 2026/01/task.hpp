@@ -5,6 +5,7 @@
 #include <concepts>
 #include <functional>
 #include <istream>
+#include <iterator>
 #include <ranges>
 #include <tuple>
 #include <unordered_map>

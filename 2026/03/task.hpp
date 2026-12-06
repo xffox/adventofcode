@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <expected>
 #include <istream>
+#include <iterator>
 #include <ranges>
 #include <string>
 #include <vector>
