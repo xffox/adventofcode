@@ -2,10 +2,12 @@
 #define ADVENTOFCODE_GEOM_HPP
 
 #include <cmath>
+#include <concepts>
 #include <format>
 #include <ostream>
 #include <sstream>
 #include <string>
+#include <utility>
 
 namespace geom
 {
@@ -69,6 +71,32 @@ constexpr Pos div(const Pos &left, const Pos &right)
     const auto num = rotate(left, right);
     const auto den = rotate(right, right);
     return Pos{num.r / den.r, num.c / den.r};
+}
+
+template<typename F>
+requires requires(F f) {
+    { f(std::declval<Pos>()) } -> std::convertible_to<bool>;
+}
+F forNeighbours(F func, const Pos &pos, const Pos &size)
+{
+    // TODO: cleanup
+    constexpr int NEIGHBOURS = 4;
+    for(int d = 0; d < NEIGHBOURS; ++d)
+    {
+        const auto diff = (d / 2 * 2 - 1);
+        const auto dr = (d % 2) * diff;
+        const auto dc = (!(d % 2)) * diff;
+        const auto nr = pos.r + dr;
+        const auto nc = pos.c + dc;
+        if(nr >= 0 && nr < size.r && nc >= 0 && nc < size.c)
+        {
+            if(!func(Pos{.r = nr, .c = nc}))
+            {
+                break;
+            }
+        }
+    }
+    return func;
 }
 
 std::ostream &operator<<(std::ostream &stream, const geom::Pos &pos)
