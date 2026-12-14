@@ -73,29 +73,44 @@ constexpr Pos div(const Pos &left, const Pos &right)
     return Pos{num.r / den.r, num.c / den.r};
 }
 
+template<std::invocable<Pos> F>
+constexpr void forDiffs(F func)
+{
+    constexpr int NEIGHBOURS = 4;
+    for(int i = 0; i < NEIGHBOURS; ++i)
+    {
+        const auto diff = ((i / 2 * 2) - 1);
+        const auto diffRow = (i % 2) * diff;
+        const auto diffCol = (!(i % 2)) * diff;
+        if(!func(Pos{
+               .r = diffRow,
+               .c = diffCol,
+           }))
+        {
+            break;
+        }
+    }
+}
+
 template<typename F>
 requires requires(F f) {
     { f(std::declval<Pos>()) } -> std::convertible_to<bool>;
 }
-F forNeighbours(F func, const Pos &pos, const Pos &size)
+constexpr F forNeighbours(F func, const Pos &pos, const Pos &size)
 {
     // TODO: cleanup
-    constexpr int NEIGHBOURS = 4;
-    for(int d = 0; d < NEIGHBOURS; ++d)
-    {
-        const auto diff = (d / 2 * 2 - 1);
-        const auto dr = (d % 2) * diff;
-        const auto dc = (!(d % 2)) * diff;
-        const auto nr = pos.r + dr;
-        const auto nc = pos.c + dc;
+    forDiffs([&](const auto &diff) {
+        const auto nr = pos.r + diff.r;
+        const auto nc = pos.c + diff.c;
         if(nr >= 0 && nr < size.r && nc >= 0 && nc < size.c)
         {
             if(!func(Pos{.r = nr, .c = nc}))
             {
-                break;
+                return false;
             }
         }
-    }
+        return true;
+    });
     return func;
 }
 
