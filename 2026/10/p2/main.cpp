@@ -3,8 +3,10 @@
 #include <expected>
 #include <format>
 #include <functional>
+#include <inplace_vector>
 #include <iostream>
 #include <map>
+#include <optional>
 #include <print>
 #include <queue>
 #include <ranges>
@@ -20,6 +22,10 @@
 namespace
 {
 using DistMatrix = matrix::Matrix<std::optional<task::UVal>>;
+
+constexpr task::UVal MAX_ROBOTS = 15;
+
+using RobotCol = std::inplace_vector<task::Pos, MAX_ROBOTS>;
 
 DistMatrix distances(const task::Board &board, const task::Pos &pos)
 {
@@ -58,7 +64,6 @@ DistMatrix distances(const task::Board &board, const task::Pos &pos)
 std::expected<task::UVal, std::string> shelterStepsBroadcast(
     const task::World &world)
 {
-    using RobotCol = std::vector<task::Pos>;
     struct State
     {
         RobotCol robots;
@@ -69,7 +74,10 @@ std::expected<task::UVal, std::string> shelterStepsBroadcast(
     {
         constexpr bool operator()(const State &left, const State &right) const
         {
-            return left.metric > right.metric;
+            const auto orderKey = [](const State &cand) {
+                return std::tuple{cand.metric, cand.dist};
+            };
+            return orderKey(left) > orderKey(right);
         }
     };
     const task::Pos size{
@@ -78,8 +86,7 @@ std::expected<task::UVal, std::string> shelterStepsBroadcast(
     };
     std::priority_queue<State, std::vector<State>, StateMore> front;
     std::map<RobotCol, task::UVal> seen;
-    const auto robots =
-        world.robots | std::ranges::to<std::vector<task::Pos>>();
+    const auto robots = world.robots | std::ranges::to<RobotCol>();
     const auto robotTargets =
         robots | std::views::transform([&](const auto &robot) {
             const auto [dist, pos] =
