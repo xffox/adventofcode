@@ -23,5 +23,5 @@ foreach(SRC ${SRCS})
 
     install(TARGETS ${TGT})
 
-    add_test(NAME "${TGT}_test" COMMAND test-riddle test $<TARGET_FILE:${TGT}> ${TGT_DIR})
+    add_test(NAME "${TGT}_test" COMMAND test-riddle --timeout 10 test $<TARGET_FILE:${TGT}> ${TGT_DIR})
 endforeach()
